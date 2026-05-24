@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Звездный Урал | Астрокарта темного неба</title>
+    <!-- Подключаем шрифты и стили -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0f1e;
+            color: #eef2ff;
+            line-height: 1.5;
+            scroll-behavior: smooth;
+        }
+
+        /* Кастомный скролл */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e2438;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3b4b6e;
+            border-radius: 10px;
+        }
+
+        /* Шапка */
+        .site-header {
+            background: #0b0f17cc;
+            backdrop-filter: blur(12px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid #1f2a44;
+            padding: 0.8rem 2rem;
+        }
+
+        .header-container {
+            max-width: 1300px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-size: 1.6rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #e0b3ff, #7aa9ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.8rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #cddcff;
+            font-weight: 500;
+            transition: 0.2s;
+            font-size: 0.95rem;
+        }
+
+        .nav-links a:hover {
+            color: #bca0ff;
+        }
+
+        /* поиск */
+        .search-global {
+            margin-left: auto;
+            background: #141b2b;
+            border-radius: 40px;
+            padding: 0.4rem 1rem;
+            border: 1px solid #2e3a55;
+        }
+        .search-global input {
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #fff;
+            font-size: 0.85rem;
+            width: 160px;
+        }
+        .search-global input::placeholder {
+            color: #6f7c9b;
+        }
+
+        /* Основной контейнер */
+        main {
+            max-width: 1300px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        /* секции */
+        .section {
+            margin-bottom: 4rem;
+            scroll-margin-top: 90px;
+        }
+        .section-title {
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 1.8rem;
+            border-left: 5px solid #6b8cff;
+            padding-left: 1.2rem;
+        }
+
+        /* карточки локаций */
+        .locations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.8rem;
+            margin-top: 1.5rem;
+        }
+        .location-card {
+            background: #111827;
+            border-radius: 24px;
+            padding: 1.5rem;
+            border: 1px solid #253153;
+            transition: 0.2s;
+        }
+        .location-card:hover {
+            border-color: #5f7fdf;
+            transform: translateY(-4px);
+        }
+        .zone-badge {
+            display: inline-block;
+            background: #2c3e4e;
+            border-radius: 100px;
+            padding: 0.2rem 0.8rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+        }
+        .zone-green { background: #1b4d2e; color: #a3e9b4; }
+        .zone-yellow { background: #6b5200; color: #ffe0a3; }
+        .h2-card {
+            font-size: 1.4rem;
+            margin: 0.5rem 0;
+        }
+        .btn {
+            display: inline-block;
+            margin-top: 1rem;
+            background: #2d3b5e;
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            text-decoration: none;
+            color: white;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .btn-primary {
+            background: #4f6ad7;
+        }
+        .btn-primary:hover {
+            background: #6a84f0;
+        }
+
+        /* iframe карты */
+        .map-iframe-container {
+            border-radius: 28px;
+            overflow: hidden;
+            border: 1px solid #2a3655;
+            margin-bottom: 1rem;
+        }
+        iframe {
+            width: 100%;
+            height: 480px;
+            display: block;
+        }
+
+        /* фильтры */
+        .filters {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+        .filter-btn {
+            background: #1a2238;
+            border: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 30px;
+            color: #cbd5ff;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .filter-btn.active {
+            background: #4f6ad7;
+            color: white;
+        }
+
+        /* форма */
+        .suggest-form {
+            background: #0f1622;
+            border-radius: 32px;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            max-width: 600px;
+        }
+        .suggest-form input, .suggest-form textarea {
+            background: #191f30;
+            border: 1px solid #2f3b58;
+            padding: 0.8rem 1rem;
+            border-radius: 20px;
+            color: white;
+            font-family: inherit;
+        }
+        .suggest-form button {
+            background: #6b8cff;
+            border: none;
+            padding: 0.8rem;
+            font-weight: bold;
+            border-radius: 40px;
+            color: #0b0f17;
+            cursor: pointer;
+        }
+
+        footer {
+            background: #070b12;
+            padding: 2rem;
+            text-align: center;
+            border-top: 1px solid #1a233a;
+            margin-top: 2rem;
+            color: #7b8bb0;
+        }
+
+        @media (max-width: 750px) {
+            .header-container {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .nav-links {
+                justify-content: center;
+            }
+            .search-global {
+                margin-left: 0;
+                width: 100%;
+                text-align: center;
+            }
+            .section-title {
+                font-size: 1.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header class="site-header">
+    <div class="header-container">
+        <div class="logo">✨ Звездный Урал</div>
+        <ul class="nav-links">
+            <li><a href="#home">Главная</a></li>
+            <li><a href="#darkmap">Карта</a></li>
+            <li><a href="#pollution">О загрязнении</a></li>
+            <li><a href="#observatories">Обсерватории</a></li>
+            <li><a href="#about-proj">О проекте</a></li>
+        </ul>
+        <div class="search-global">
+            <input type="text" id="globalSearch" placeholder="🔍 Поиск по сайту...">
+        </div>
+    </div>
+</header>
+
+<main>
+    <!-- ГЛАВНАЯ hero-блок -->
+    <section id="home" class="section" style="text-align: center; padding: 1rem 0 2rem 0;">
+        <h1 style="font-size: 2.8rem; font-weight: 700;">🌌 Где на Урале виден<br> Млечный Путь?</h1>
+        <p style="font-size: 1.2rem; max-width: 700px; margin: 1rem auto; color: #b9c7ff;">Интерактивная карта светового загрязнения + рейтинг темных мест. Найди зеленую зону рядом с Екатеринбургом.</p>
+        <a href="#darkmap" class="btn btn-primary" style="margin-top: 1rem;">🔭 К карте темных мест</a>
+    </section>
+
+    <!-- 1. КАРТА ТЕМНЫХ МЕСТ -->
+    <section id="darkmap" class="section">
+        <h2 class="section-title">🌙 Карта темных мест Урала</h2>
+        
+        <!-- 1.1 Интерактивная карта Light Pollution Map iframe -->
+        <div class="map-iframe-container">
+            <iframe src="https://www.lightpollutionmap.info/#zoom=9&lat=57.0370&lon=59.5500&layers=B0FFFFFTFFFFF&overlay=true" title="Light Pollution Map - Урал" loading="lazy"></iframe>
+        </div>
+        <p class="note" style="font-size: 0.85rem; margin: 0.5rem 0 1rem;">* Источник: Light Pollution Map (зелёные зоны — лучшие для астронаблюдений). Приближайте карту, чтобы найти Коурово и окрестности.</p>
+
+        <!-- 1.2 Список локаций с фильтрами (по зоне Бортля, удаленности) -->
+        <h3 style="margin: 2rem 0 1rem 0;">🌟 Рекомендованные локации</h3>
+        <div class="filters" id="filter-group">
+            <button class="filter-btn active" data-filter="all">Все</button>
+            <button class="filter-btn" data-filter="green">Зелёная зона</button>
+            <button class="filter-btn" data-filter="yellow">Жёлтая/оранж</button>
+        </div>
+        <div class="locations-grid" id="locationsContainer">
+            <!-- карточка 1: Коуровская обсерватория -->
+            <div class="location-card" data-zone="green">
+                <span class="zone-badge zone-green">🟢 Зелёная зона (Bortle ~4)</span>
+                <h3 class="h2-card">Коуровская обсерватория</h3>
+                <p>📍 Свердловская обл., с. Слобода, 90 км от Екб<br>🔭 Научная база УрФУ. Ночные экскурсии с телескопом.<br>📷 Лучшее место для астрофото.</p>
+                <a href="#" class="btn">🗺️ Проложить маршрут</a>
+            </div>
+            <!-- 1.3 карточка локации пример: Озеро Таватуй -->
+            <div class="location-card" data-zone="green">
+                <span class="zone-badge zone-green">🟢 Зелёная зона (Bortle 4-5)</span>
+                <h3 class="h2-card">Озеро Таватуй (север)</h3>
+                <p>📍 60 км от Екатеринбурга. Береговая линия, удалённая от деревень. Минимальная засветка, удобно с палаткой.</p>
+                <a href="#" class="btn">🚗 Маршрут</a>
+            </div>
+            <div class="location-card" data-zone="yellow">
+                <span class="zone-badge">🟡 Жёлтая зона</span>
+                <h3 class="h2-card">Червоное озеро</h3>
+                <p>📍 45 км, ближе к городу. Подходит для новичков с биноклем, но Млечный Путь виден слабее.</p>
+                <a href="#" class="btn">🚙 Как добраться</a>
+            </div>
+            <div class="location-card" data-zone="green">
+                <span class="zone-badge zone-green">🟢 Зелёная зона</span>
+                <h3 class="h2-card">Первоуральск – окрестности</h3>
+                <p>📍 Вдоль трассы на Коурово: множество полей с низкой засветкой, удобный выезд.</p>
+                <a href="#" class="btn">📍 Координаты</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. О СВЕТОВОМ ЗАГРЯЗНЕНИИ -->
+    <section id="pollution" class="section">
+        <h2 class="section-title">🌆 О световом загрязнении</h2>
+        <!-- 2.1 Что такое световое загрязнение -->
+        <div style="background:#0f1622; border-radius: 28px; padding: 1.5rem; margin-bottom: 2rem;">
+            <h3>2.1 Что такое световое загрязнение?</h3>
+            <p>Искусственная подсветка неба, мешающая наблюдению звёзд. В Екатеринбурге видно лишь несколько десятков звёзд, тогда как в тёмной зоне — тысячи.</p>
+        </div>
+        <!-- 2.2 Шкала Бортля подробно -->
+        <div style="background:#0f1622; border-radius: 28px; padding: 1.5rem; margin-bottom: 2rem;">
+            <h3>2.2 Шкала Бортля (классы темноты)</h3>
+            <ul style="margin-left: 1.5rem;">
+                <li><strong>Класс 1-2</strong> – идеально тёмное небо (только удалённые районы).</li>
+                <li><strong>Класс 3-4</strong> – зелёная зона, Млечный Путь яркий (Коуровская обсерватория).</li>
+                <li><strong>Класс 5-6</strong> – пригород, звёзд видно много, но Млечный Путь бледнеет.</li>
+                <li><strong>Класс 7-9</strong> – городское небо, видны только планеты и ярчайшие звёзды.</li>
+            </ul>
+        </div>
+        <!-- 2.3 Как пользоваться Light Pollution Map (инструкция) -->
+        <div style="background:#0f1622; border-radius: 28px; padding: 1.5rem; margin-bottom: 2rem;">
+            <h3>2.3 Как пользоваться Light Pollution Map</h3>
+            <p>1. Откройте встроенную карту выше.<br>2. Нажмите на слой (справа) – выберите “VIIRS 2023”.<br>3. Ищите тёмно-зелёные/синие области западнее Екатеринбурга.<br>4. Кликните по точке – узнаете уровень засветки в мкд/м².</p>
+        </div>
+        <!-- 2.4 Способы борьбы с засветкой для астрофото -->
+        <div style="background:#0f1622; border-radius: 28px; padding: 1.5rem;">
+            <h3>2.4 Борьба с засветкой при астрофотосъёмке</h3>
+            <p>Используйте градиентные фильтры в фотошопе / Lightroom, делайте калибровочные кадры (dark frames), выезжайте на запад от города в зеленые зоны.</p>
+        </div>
+    </section>
+
+    <!-- 3. ОБСЕРВАТОРИИ И КЛУБЫ -->
+    <section id="observatories" class="section">
+        <h2 class="section-title">🔭 Обсерватории и клубы</h2>
+        <!-- 3.1 Коуровская обсерватория (контакты, запись) -->
+        <div class="locations-grid" style="grid-template-columns: 1fr 1fr;">
+            <div class="location-card">
+                <h3>⭐ Коуровская обсерватория</h3>
+                <p>🌐 астрономическая база УрФУ<br>📞 Запись на экскурсии: через группу ВК “Астрономия Екатеринбурга”<br>📍 Адрес: с. Слобода, ул. Научная, 1</p>
+                <a href="#" class="btn">📅 Узнать расписание</a>
+            </div>
+            <!-- 3.2 Частные обсерватории (Старая башня и др.) -->
+            <div class="location-card">
+                <h3>🏰 Обсерватория “Старая башня”</h3>
+                <p>с. Червишево (30 км от Екатеринбурга). Частный проект в водонапорной башне. Ночные сеансы по договорённости.</p>
+                <a href="#" class="btn">🌐 Сайт энтузиастов</a>
+            </div>
+        </div>
+        <!-- 3.3 Астрономические клубы Екатеринбурга -->
+        <div style="margin-top: 2rem; background: #0b1120; border-radius: 28px; padding: 1.5rem;">
+            <h3>✨ Астроклубы Екатеринбурга</h3>
+            <p>🔹 Клуб любителей астрономии “Орион” – встречи, выезды.<br>🔹 Сообщество “StarHunter E1” – оперативные оповещения о ясных ночах.<br>🔹 Научно-популярные лекции в планетарии Ельцин Центра.</p>
+        </div>
+    </section>
+
+    <!-- 4. О ПРОЕКТЕ -->
+    <section id="about-proj" class="section">
+        <h2 class="section-title">📡 О проекте</h2>
+        <div style="display: flex; flex-wrap: wrap; gap: 2rem;">
+            <div style="flex:2;">
+                <!-- 4.1 Цель и команда -->
+                <h3>Цель и команда</h3>
+                <p>Сайт создан для астрономов-любителей Урала. Мы помогаем найти максимально тёмные локации в радиусе 150 км от Екатеринбурга, используя реальные данные Light Pollution Map и опыт выездов.</p>
+                <!-- 4.2 Контакты -->
+                <h3 style="margin-top: 1.5rem;">Контакты</h3>
+                <p>📧 starlight.ural@astro.ru<br>📱 Телеграм-канал: @zvezdny_ural</p>
+            </div>
+            <!-- 4.3 Предложить локацию (форма) -->
+            <div class="suggest-form">
+                <h3>➕ Предложить локацию</h3>
+                <input type="text" placeholder="Название места" id="locName">
+                <input type="text" placeholder="Координаты (широта, долгота)">
+                <textarea rows="3" placeholder="Почему это место тёмное?"></textarea>
+                <button id="submitLocationBtn">✨ Отправить на модерацию</button>
+                <p id="formFeedback" style="font-size:0.8rem; margin-top: 5px;"></p>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer>
+    <p>✨ Звездный Урал — карта для поиска тёмного неба. Данные о засветке на основе спутников VIIRS.</p>
+    <p style="margin-top: 0.5rem;">© 2025 Астрокарта | Следуйте за Млечным Путём</p>
+</footer>
+
+<script>
+    // Фильтрация локаций (по зоне Бортля)
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const locations = document.querySelectorAll('.location-card');
+
+    filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            filterBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const filter = btn.getAttribute('data-filter');
+            locations.forEach(card => {
+                if(filter === 'all') {
+                    card.style.display = 'block';
+                } else if(filter === 'green' && card.getAttribute('data-zone') === 'green') {
+                    card.style.display = 'block';
+                } else if(filter === 'yellow' && card.getAttribute('data-zone') === 'yellow') {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+    });
+
+    // Глобальный поиск по тексту на странице (простой)
+    const searchInput = document.getElementById('globalSearch');
+    searchInput.addEventListener('input', (e) => {
+        const query = e.target.value.toLowerCase().trim();
+        if(query === '') {
+            // Показываем всё (но сохраняя фильтры? упростим: сбросим видимость секций)
+            document.querySelectorAll('.section, .location-card, .map-iframe-container, .suggest-form, footer, .locations-grid, .location-card').forEach(el => {
+                if(el.classList && el.classList.contains('location-card')) el.style.display = 'block';
+                else if(el.parentElement) {}
+            });
+        }
+        // ищем в тексте body
+        const allTextItems = document.querySelectorAll('p, h1, h2, h3, h4, .location-card, .btn');
+        allTextItems.forEach(el => {
+            if(el.innerText && el.innerText.toLowerCase().includes(query)) {
+                el.style.backgroundColor = '#2a344a';
+                setTimeout(() => { if(el.style) el.style.backgroundColor = ''; }, 1500);
+            }
+        });
+        alert('Поиск подсветит найденные фрагменты. Полнотекстовый поиск в разработке.');
+    });
+
+    // Форма предложить локацию
+    const submitBtn = document.getElementById('submitLocationBtn');
+    const feedback = document.getElementById('formFeedback');
+    submitBtn.addEventListener('click', () => {
+        const name = document.getElementById('locName')?.value;
+        if(name && name.length > 2) {
+            feedback.innerHTML = '✅ Спасибо! Локация будет рассмотрена.';
+            feedback.style.color = '#a3ffb4';
+        } else {
+            feedback.innerHTML = '❌ Пожалуйста, укажите название места.';
+            feedback.style.color = '#ffb3a3';
+        }
+    });
+
+    // маршруты - базовая имитация (в реальном проекте подключать API карт)
+    document.querySelectorAll('.btn').forEach(btn => {
+        if(btn.innerText.includes('Маршрут') || btn.innerText.includes('добраться')) {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                alert('🚗 В финальной версии здесь будет построение маршрута через Яндекс.Карты или Google Maps.');
+            });
+        }
+    });
+</script>
+</body>
+</html>
